@@ -1,4 +1,4 @@
-"""Configuración central, lista blanca anti-corrupción y parámetros matemáticos."""
+"""Configuración central v2.0: lista blanca anti-corrupción, parámetros matemáticos y zona horaria Colombia."""
 
 import os
 from pathlib import Path
@@ -11,6 +11,7 @@ DATA_DIR = ROOT_DIR / "data"
 DOCS_DIR = ROOT_DIR / "docs"
 DB_PATH = DATA_DIR / "valuebet.db"
 DASHBOARD_PATH = DOCS_DIR / "index.html"
+MANIFEST_PATH = DOCS_DIR / "manifest.json"
 
 # Credenciales (cargadas desde .env en local o GitHub Secrets en la nube)
 ODDS_API_KEY = os.getenv("ODDS_API_KEY", "").strip()
@@ -20,18 +21,20 @@ TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "").strip()
 # Banca simulada inicial en COP (Paper Trading)
 INITIAL_BANKROLL_COP = float(os.getenv("INITIAL_BANKROLL_COP", "1000000"))
 
+# Zona horaria local (Colombia UTC-5)
+COLOMBIA_UTC_OFFSET_HOURS = -5
+
 # --- CONFIGURACIÓN DE THE ODDS API (PLAN GRATUITO: 500 CRÉDITOS/MES) ---
 ODDS_API_BASE_URL = "https://api.the-odds-api.com/v4"
 MONTHLY_CREDIT_LIMIT = 500
 RESERVE_CREDITS = 25          # Reserva de seguridad para liquidar resultados (/scores)
-REGION = "eu"                 # Contiene Pinnacle (sharp) y 1xBet (soft)
+REGION = "eu"                 # Contiene Pinnacle (sharp), Betfair Exchange y 1xBet (soft)
 MARKET = "h2h"                # Solo ganador del partido (evita spot-fixing en props)
 SHARP_BOOKMAKER = "pinnacle"
 BACKUP_SHARP_BOOKMAKER = "betfair_ex_eu"
 TARGET_SOFT_BOOKMAKER = "onexbet"
 
 # --- LISTA BLANCA ANTI-CORRUPCIÓN (SOLO TIER 1 / ALTO FACTOR HUMANO) ---
-# Deportes fijos de máxima integridad y alta liquidez
 FIXED_WHITELIST_SPORTS = {
     "baseball_mlb": "MLB (Béisbol)",
     "mma_mixed_martial_arts": "UFC / MMA",
@@ -39,9 +42,7 @@ FIXED_WHITELIST_SPORTS = {
     "soccer_spain_la_liga": "La Liga (España)",
 }
 
-# Prefijos dinámicos permitidos para Tenis de élite (descubiertos gratis en /v4/sports)
 DYNAMIC_TENNIS_PREFIXES = ("tennis_atp_", "tennis_wta_")
-# Palabras prohibidas para bloquear circuitos menores vulnerables a amaños
 BLACKLIST_KEYWORDS = (
     "challenger", "itf", "futures", "u19", "u20", "u21",
     "reserve", "friendly", "amistoso", "division_2", "segunda",
@@ -60,6 +61,13 @@ MAX_ODDS = 4.50                # Evitar cuotas extremas de altísima varianza
 MIN_HOURS_BEFORE_START = 0.5   # Al menos 30 minutos antes del inicio
 MAX_HOURS_BEFORE_START = 48.0  # Máximo 48 horas antes del inicio
 
+# Anulación automática (VOID) si un partido no tiene marcador tras 72h de su hora de inicio
+AUTO_VOID_HOURS = 72.0
+
 # Detector de movimientos sospechosos / lesiones de última hora (Steam Filter)
 ANOMALY_PROB_JUMP_WARN = 0.08  # +8 puntos porcentuales de salto -> Alerta amarilla
 ANOMALY_PROB_JUMP_BLOCK = 0.14 # +14 puntos porcentuales de salto -> Bloqueo automático
+
+# Reintentos de red
+HTTP_MAX_RETRIES = 3
+HTTP_BACKOFF_SECONDS = 2.0

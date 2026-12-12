@@ -1,6 +1,7 @@
-"""Motor de liquidación de resultados y aprendizaje adaptativo a partir de aciertos y errores."""
+"""Motor v2.0 de liquidación automática (incluye VOID >72h) y aprendizaje adaptativo."""
 
 from collections import defaultdict
+from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
 
 import config
@@ -9,13 +10,11 @@ from src.math_engine import calculate_brier_score, calculate_clv
 
 
 def determine_winner_from_score(score_event: Dict[str, Any]) -> Optional[str]:
-    """Determina el ganador ('Draw' si empate en fútbol) a partir del JSON de /scores."""
     if not score_event.get("completed", False):
         return None
     scores = score_event.get("scores") or []
     if len(scores) < 2:
         return None
-
     try:
         parsed = [(s["name"], float(s["score"])) for s in scores]
     except (KeyError, ValueError, TypeError):
@@ -36,16 +35,31 @@ def format_score_string(score_event: Dict[str, Any]) -> str:
 
 
 def settle_pending_with_scores(db: Database, scores_by_event_id: Dict[str, Dict[str, Any]]) -> List[Dict[str, Any]]:
-    """Liquida apuestas pendientes cuyos resultados ya están disponibles."""
     pending = db.get_pending_recommendations()
     newly_settled = []
+    now = datetime.now(timezone.utc)
 
     for rec in pending:
         ev_score = scores_by_event_id.get(rec["event_id"])
-        if not ev_score:
-            continue
-        winner = determine_winner_from_score(ev_score)
+        winner = determine_winner_from_score(ev_score) if ev_score else None
+
         if winner is None:
+            # Si pasaron >72h sin marcador oficial (partido suspendido/aplazado), anular (VOID)
+            kickoff = datetime.fromisoformat(rec["commence_time"].replace("Z", "+00:00"))
+            hours_elapsed = (now - kickoff).total_seconds() / 3600.0
+            if hours_elapsed >= config.AUTO_VOID_HOURS:
+                db.settle_recommendation(
+                    rec_id=rec["id"],
+                    status="VOID",
+                    result_score="Aplazado / Sin resultado (>72h)",
+                    profit_cop=0.0,
+                    closing_sharp_odds=rec["sharp_odds"],
+                    closing_fair_prob=rec["fair_prob"],
+                    clv_pct=0.0,
+                )
+                rec_copy = dict(rec)
+                rec_copy.update({"status": "VOID", "result_score": "Anulada (>72h)", "profit_cop": 0.0, "clv_pct": 0.0})
+                newly_settled.append(rec_copy)
             continue
 
         score_text = format_score_string(ev_score)
@@ -59,7 +73,6 @@ def settle_pending_with_scores(db: Database, scores_by_event_id: Dict[str, Dict[
             status = "LOST"
             profit_cop = round(-stake, 2)
 
-        # Buscar último snapshot sharp antes del inicio para calcular CLV
         closing = db.get_latest_sharp_snapshot(rec["event_id"], rec["selection"])
         closing_odds = float(closing["odds"]) if closing else float(rec["sharp_odds"])
         closing_prob = float(closing["fair_prob"]) if closing else float(rec["fair_prob"])
@@ -92,13 +105,7 @@ def settle_pending_with_scores(db: Database, scores_by_event_id: Dict[str, Dict[
 
 
 def recompute_learning_models(db: Database) -> List[Dict[str, Any]]:
-    """
-    Aprende de los aciertos, errores y CLV por cada competencia:
-    - Ajusta el umbral mínimo de EV requerido si una liga muestra CLV negativo o alta varianza.
-    - Ajusta el multiplicador de Kelly automáticamente.
-    - Genera conclusiones legibles para el panel del usuario.
-    """
-    settled = db.get_settled_recommendations()
+    settled = [b for b in db.get_settled_recommendations() if b["status"] in ("WON", "LOST")]
     by_sport: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
     for row in settled:
         by_sport[row["sport_key"]].append(row)
@@ -116,14 +123,9 @@ def recompute_learning_models(db: Database) -> List[Dict[str, Any]]:
         clvs = [float(b["clv_pct"]) for b in bets if b["clv_pct"] is not None]
         avg_clv = round(sum(clvs) / len(clvs), 2) if clvs else 0.0
 
-        brier_pairs = [
-            (float(b["fair_prob"]), 1.0 if b["status"] == "WON" else 0.0)
-            for b in bets
-            if b["status"] in ("WON", "LOST")
-        ]
+        brier_pairs = [(float(b["fair_prob"]), 1.0 if b["status"] == "WON" else 0.0) for b in bets]
         brier = round(calculate_brier_score(brier_pairs), 4)
 
-        # Reglas de adaptación basadas en evidencia (CLV + muestra mínima)
         adaptive_min_ev = config.MIN_EV_DEFAULT
         adaptive_kelly_mult = 1.0
 
@@ -181,7 +183,6 @@ def recompute_learning_models(db: Database) -> List[Dict[str, Any]]:
 
 
 def get_sport_adaptive_params(db: Database, sport_key: str) -> Tuple[float, float]:
-    """Devuelve (min_ev, kelly_mult) aprendidos para un deporte dado."""
     state = db.get_learning_state(sport_key)
     if not state:
         return config.MIN_EV_DEFAULT, 1.0

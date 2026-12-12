@@ -3,94 +3,164 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ValueBet Scanner Colombia — Panel Móvil</title>
+  <meta name="theme-color" content="#090d16" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>ValueBet Scanner Colombia v2.1</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --surface-2: #273449;
+      --bg: #090d16;
+      --surface: #121a2a;
+      --surface-2: #19243a;
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #38bdf8;
+      --accent-2: #818cf8;
       --green: #10b981;
       --red: #ef4444;
       --amber: #f59e0b;
-      --border: #334155;
+      --border: rgba(148, 163, 184, 0.16);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top right, #172554 0%, var(--bg) 42%);
       color: var(--text);
       line-height: 1.45;
-      padding-bottom: 40px;
+      padding-bottom: 60px;
+      min-height: 100vh;
     }
     header {
-      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      backdrop-filter: blur(12px);
+      background: rgba(9, 13, 22, 0.85);
       border-bottom: 1px solid var(--border);
-      padding: 18px 16px;
+      padding: 16px;
     }
-    header h1 { font-size: 1.25rem; margin-bottom: 4px; }
-    header p { font-size: 0.82rem; color: var(--muted); }
-    .container { max-width: 820px; margin: 0 auto; padding: 14px; }
+    .header-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    header h1 { font-size: 1.18rem; letter-spacing: -0.02em; }
+    .ver-pill {
+      font-size: 0.7rem;
+      background: linear-gradient(135deg, rgba(56,189,248,0.22), rgba(129,140,248,0.22));
+      color: var(--accent);
+      border: 1px solid rgba(56,189,248,0.35);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    header p { font-size: 0.76rem; color: var(--muted); margin-top: 4px; }
+    .container { max-width: 880px; margin: 0 auto; padding: 14px; }
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 10px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
-    @media (min-width: 640px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
+    @media (min-width: 640px) { .kpi-grid { grid-template-columns: repeat(3, 1fr); } }
     .kpi {
-      background: var(--surface);
+      background: rgba(18, 26, 42, 0.88);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
+      border-radius: 14px;
+      padding: 12px 13px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
     }
-    .kpi span { display: block; font-size: 0.74rem; color: var(--muted); }
-    .kpi strong { font-size: 1.1rem; }
+    .kpi span { display: block; font-size: 0.72rem; color: var(--muted); }
+    .kpi strong { font-size: 1.05rem; margin-top: 2px; display: block; }
     .tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 16px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
       position: sticky;
       top: 0;
-      background: var(--bg);
+      background: rgba(9, 13, 22, 0.94);
+      backdrop-filter: blur(10px);
       padding: 8px 0;
-      z-index: 10;
+      z-index: 25;
     }
     .tab-btn {
-      flex: 1;
-      padding: 11px 10px;
-      border-radius: 10px;
+      padding: 10px 6px;
+      border-radius: 11px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--muted);
       font-weight: 600;
-      font-size: 0.88rem;
+      font-size: 0.8rem;
       cursor: pointer;
+      transition: all 0.15s ease;
     }
     .tab-btn.active {
-      background: var(--accent);
-      color: #0f172a;
-      border-color: var(--accent);
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #090d16;
+      border-color: transparent;
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.28);
     }
+    .toolbar { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+    .search-box {
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.88rem;
+    }
+    .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+    .chip {
+      white-space: nowrap;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.76rem;
+      cursor: pointer;
+    }
+    .chip.active { background: rgba(56,189,248,0.18); color: var(--accent); border-color: var(--accent); font-weight: 600; }
     .section { display: none; }
     .section.active { display: block; }
-    h2 { font-size: 1.02rem; margin: 16px 0 10px; color: #e2e8f0; }
-    .card {
-      background: var(--surface);
+    .section-head { display: flex; justify-content: space-between; align-items: center; margin: 18px 0 10px; }
+    h2 { font-size: 0.98rem; color: #e2e8f0; margin: 18px 0 10px; letter-spacing: -0.01em; }
+    .section-head h2 { margin: 0; }
+    .btn-csv {
+      background: var(--surface-2);
+      color: var(--accent);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .card {
+      background: rgba(18, 26, 42, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 14px;
       padding: 14px;
       margin-bottom: 12px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
     }
+    .parlay-card {
+      border: 1px solid rgba(129, 140, 248, 0.35);
+      background: linear-gradient(180deg, rgba(30, 41, 72, 0.72) 0%, rgba(18, 26, 42, 0.95) 100%);
+    }
+    .parlay-legs { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; }
+    .parlay-leg {
+      background: rgba(9, 13, 22, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+    .leg-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.88rem; }
+    .leg-odd { color: var(--accent); font-weight: 700; font-size: 0.8rem; }
+    .leg-paths { font-size: 0.74rem; color: #cbd5e1; margin-top: 5px; line-height: 1.4; }
     .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-    .sport-tag { font-size: 0.75rem; color: var(--accent); font-weight: 600; }
-    .badge { font-size: 0.72rem; padding: 3px 8px; border-radius: 999px; font-weight: 600; }
+    .sport-tag { font-size: 0.76rem; color: var(--accent); font-weight: 600; }
+    .stars { color: var(--amber); letter-spacing: 1px; }
+    .badge { font-size: 0.7rem; padding: 3px 8px; border-radius: 999px; font-weight: 600; }
     .badge-safe { background: rgba(16,185,129,0.16); color: var(--green); }
     .badge-warn { background: rgba(245,158,11,0.18); color: var(--amber); }
-    .card h3 { font-size: 1rem; margin-bottom: 2px; }
-    .meta { font-size: 0.78rem; color: var(--muted); }
+    .card h3 { font-size: 0.98rem; margin-bottom: 2px; }
+    .meta { font-size: 0.76rem; color: var(--muted); }
+    .muted-xs { font-size: 0.72rem; color: var(--muted); }
     .pick-highlight {
       display: flex;
       justify-content: space-between;
@@ -105,10 +175,41 @@
       background: rgba(16,185,129,0.2);
       color: var(--green);
       font-weight: 700;
-      padding: 5px 10px;
+      padding: 4px 9px;
       border-radius: 8px;
-      font-size: 0.9rem;
+      font-size: 0.82rem;
     }
+    .ev-pill-neutral {
+      background: rgba(148,163,184,0.18);
+      color: #cbd5e1;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+    }
+    .guide-box {
+      background: rgba(9, 13, 22, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      margin-bottom: 10px;
+      font-size: 0.76rem;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .plat-1x, .plat-rb {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 5px;
+      margin-right: 4px;
+    }
+    .plat-1x { background: rgba(56,189,248,0.2); color: var(--accent); }
+    .plat-rb { background: rgba(245,158,11,0.2); color: var(--amber); }
+    .guide-rule { color: var(--muted); font-size: 0.71rem; margin-top: 2px; }
+    .path-mini { font-size: 0.7rem; color: #cbd5e1; margin-top: 4px; }
     .grid-metrics {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -117,47 +218,65 @@
     }
     @media (min-width: 520px) { .grid-metrics { grid-template-columns: repeat(4, 1fr); } }
     .grid-metrics div {
-      background: rgba(15,23,42,0.55);
-      border-radius: 8px;
+      background: rgba(9, 13, 22, 0.55);
+      border-radius: 9px;
       padding: 8px;
     }
-    .grid-metrics span { display: block; font-size: 0.72rem; color: var(--muted); }
-    .grid-metrics strong { font-size: 0.92rem; }
+    .grid-metrics span { display: block; font-size: 0.7rem; color: var(--muted); }
+    .grid-metrics strong { font-size: 0.88rem; }
+    .rush-calc { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); }
+    .rush-calc label { display: block; font-size: 0.74rem; color: var(--muted); margin-bottom: 6px; }
+    .rush-calc-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .rush-calc input, .mini-input {
+      width: 92px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.84rem;
+    }
+    .mini-input { width: 74px; padding: 5px 6px; font-size: 0.8rem; }
+    .rush-out, .mini-out { font-size: 0.74rem; color: var(--muted); margin-top: 3px; }
     .accent { color: var(--accent); }
-    .note, .insight-text { font-size: 0.8rem; color: var(--muted); margin-top: 10px; }
-    .insight-text { color: #cbd5e1; }
+    .insight-text { font-size: 0.8rem; color: #cbd5e1; margin-top: 9px; }
     .table-wrap {
       overflow-x: auto;
-      background: var(--surface);
+      background: rgba(18, 26, 42, 0.92);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 14px;
     }
-    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
-    th, td { padding: 10px; text-align: left; border-bottom: 1px solid var(--border); }
-    th { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.81rem; }
+    th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--muted); font-size: 0.7rem; text-transform: uppercase; }
     tr:last-child td { border-bottom: none; }
-    .pill { padding: 3px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
+    .pill { padding: 3px 8px; border-radius: 999px; font-size: 0.7rem; font-weight: 700; }
     .status-won { color: var(--green); }
     .status-lost { color: var(--red); }
+    .status-void { color: var(--muted); }
     .pill.status-won { background: rgba(16,185,129,0.16); }
     .pill.status-lost { background: rgba(239,68,68,0.16); }
-    .bankroll-svg { width: 100%; height: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 8px; }
+    .pill.status-void { background: rgba(148,163,184,0.18); }
+    .bankroll-svg { width: 100%; height: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 8px; }
     .empty-state, .empty-chart {
-      background: var(--surface);
+      background: rgba(18, 26, 42, 0.7);
       border: 1px dashed var(--border);
-      border-radius: 12px;
-      padding: 18px;
+      border-radius: 14px;
+      padding: 16px;
       text-align: center;
       color: var(--muted);
-      font-size: 0.88rem;
+      font-size: 0.85rem;
     }
   </style>
 </head>
 <body>
   <header>
     <div class="container">
-      <h1>🎯 ValueBet Scanner Colombia</h1>
-      <p>Actualizado: 2026-12-12 23:07 UTC · Créditos API: 499 / 500 · Solo Tier-1 Pre-Partido</p>
+      <div class="header-row">
+        <h1>🎯 ValueBet Scanner CO</h1>
+        <span class="ver-pill">v2.1 · Tier-1</span>
+      </div>
+      <p>Actualizado: 12/12/2026 06:56 PM COT · Créditos API: 499/500 · 1xBet + RushBet</p>
     </div>
   </header>
 
@@ -179,141 +298,529 @@
         <span>CLV Promedio</span>
         <strong class="status-won">+0.00%</strong>
       </div>
+      <div class="kpi">
+        <span>Max Drawdown</span>
+        <strong>-0.0%</strong>
+      </div>
+      <div class="kpi">
+        <span>Racha Actual</span>
+        <strong>Sin racha</strong>
+      </div>
     </section>
 
     <nav class="tabs">
-      <button class="tab-btn active" onclick="showTab('recs', this)">1. Recomendaciones (0)</button>
-      <button class="tab-btn" onclick="showTab('sim', this)">2. ¿Qué hubiera pasado? (0)</button>
+      <button class="tab-btn active" onclick="showTab('hoy', this)">🎯 Hoy (0)</button>
+      <button class="tab-btn" onclick="showTab('balance', this)">📅 Balance</button>
+      <button class="tab-btn" onclick="showTab('sim', this)">📊 Historial (0)</button>
     </nav>
 
-    <div id="tab-recs" class="section active">
-      <h2>Oportunidades +EV Detectadas (1xBet + Cuota Mínima RushBet)</h2>
-      <div class="empty-state">No hay recomendaciones activas con +EV en este momento. El escáner te avisará por Telegram en cuanto detecte valor real.</div>
+    <div id="tab-hoy" class="section active">
+      <div class="toolbar">
+        <input class="search-box" type="search" id="searchInput" placeholder="Buscar equipo, peleador o liga..." oninput="applyFilters()" />
+        <div class="chips"><button class="chip active" onclick="filterSport('ALL', this)">Todos</button><button class="chip" onclick="filterSport('La Liga - Spain', this)">La Liga - Spain</button><button class="chip" onclick="filterSport('MMA', this)">MMA</button></div>
+      </div>
 
-      <h2>🇨🇴 Radar RushBet — Cuota Mínima Rentable (+3% EV)</h2>
+      <h2>🎯 Simples +EV (Guía exacta 1xBet y RushBet)</h2>
+      <div class="empty-state">No hay apuestas simples con +EV ≥ 3% en 1xBet en este minuto. Revisa los <b>Parleys Recomendados</b> y el <b>Radar RushBet</b> justo abajo.</div>
+
+      <h2>🎟️ Parleys Recomendados del Día (2)</h2>
+      
+            <article class="card parlay-card">
+              <div class="card-top">
+                <span class="sport-tag">🎟️ Parley #1 — Sólido del Día</span>
+                <span class="ev-pill-neutral">EV -4.5%</span>
+              </div>
+              <p class="meta">Alta probabilidad combinada (favoritos Tier-1) · 3 eventos independientes</p>
+              <div class="parlay-legs">
+                <div class="parlay-leg">
+                  <div class="leg-head">
+                    <strong>1. Atlético Madrid</strong>
+                    <span class="leg-odd">~@1.38 · 71%</span>
+                  </div>
+                  <div class="muted-xs">Atlético Madrid vs Valencia (La Liga - Spain) · 13/12 08:00 AM COT</div>
+                  <div class="leg-paths">
+                    <span><b>1xBet:</b> Tiempo reglamentario → 1X2 → 1 (Atlético Madrid)</span><br>
+                    <span><b>RushBet:</b> Tiempo reglamentario → Resultado final (1X2) → Atlético Madrid</span>
+                  </div>
+                </div>
+                
+                <div class="parlay-leg">
+                  <div class="leg-head">
+                    <strong>2. Ethyn Ewing</strong>
+                    <span class="leg-odd">~@1.39 · 71%</span>
+                  </div>
+                  <div class="muted-xs">Kyler Phillips vs Ethyn Ewing (MMA) · 12/12 08:45 PM COT</div>
+                  <div class="leg-paths">
+                    <span><b>1xBet:</b> Resultado del combate → Ganador → W2 (Ethyn Ewing)</span><br>
+                    <span><b>RushBet:</b> Ganador del combate (Moneyline) → Ethyn Ewing</span>
+                  </div>
+                </div>
+                
+                <div class="parlay-leg">
+                  <div class="leg-head">
+                    <strong>3. Brandon Moreno</strong>
+                    <span class="leg-odd">~@1.41 · 70%</span>
+                  </div>
+                  <div class="muted-xs">Brandon Moreno vs Charles Johnson (MMA) · 12/12 10:15 PM COT</div>
+                  <div class="leg-paths">
+                    <span><b>1xBet:</b> Resultado del combate → Ganador → W1 (Brandon Moreno)</span><br>
+                    <span><b>RushBet:</b> Ganador del combate (Moneyline) → Brandon Moreno</span>
+                  </div>
+                </div>
+                </div>
+              <div class="grid-metrics">
+                <div><span>Cuota 1xBet</span><strong>@2.70</strong></div>
+                <div><span>RushBet mín.</span><strong class="accent">≥ @2.92</strong></div>
+                <div><span>Prob. combinada</span><strong>35.3%</strong></div>
+                <div><span>Stake sugerido</span><strong>$5,000</strong></div>
+              </div>
+            </article>
+            
+            <article class="card parlay-card">
+              <div class="card-top">
+                <span class="sport-tag">🎟️ Parley #2 — Alto Potencial (+Valor)</span>
+                <span class="ev-pill-neutral">EV -3.4%</span>
+              </div>
+              <p class="meta">Mejor relación cuota / valor esperado en 2 partidos · 2 eventos independientes</p>
+              <div class="parlay-legs">
+                <div class="parlay-leg">
+                  <div class="leg-head">
+                    <strong>1. King Green</strong>
+                    <span class="leg-odd">~@1.47 · 67%</span>
+                  </div>
+                  <div class="muted-xs">King Green vs Jared Gordon (MMA) · 12/12 09:45 PM COT</div>
+                  <div class="leg-paths">
+                    <span><b>1xBet:</b> Resultado del combate → Ganador → W1 (King Green)</span><br>
+                    <span><b>RushBet:</b> Ganador del combate (Moneyline) → King Green</span>
+                  </div>
+                </div>
+                
+                <div class="parlay-leg">
+                  <div class="leg-head">
+                    <strong>2. Real Sociedad</strong>
+                    <span class="leg-odd">~@1.57 · 63%</span>
+                  </div>
+                  <div class="muted-xs">Real Sociedad vs Getafe (La Liga - Spain) · 13/12 12:30 PM COT</div>
+                  <div class="leg-paths">
+                    <span><b>1xBet:</b> Tiempo reglamentario → 1X2 → 1 (Real Sociedad)</span><br>
+                    <span><b>RushBet:</b> Tiempo reglamentario → Resultado final (1X2) → Real Sociedad</span>
+                  </div>
+                </div>
+                </div>
+              <div class="grid-metrics">
+                <div><span>Cuota 1xBet</span><strong>@2.31</strong></div>
+                <div><span>RushBet mín.</span><strong class="accent">≥ @2.46</strong></div>
+                <div><span>Prob. combinada</span><strong>41.9%</strong></div>
+                <div><span>Stake sugerido</span><strong>$5,000</strong></div>
+              </div>
+            </article>
+            
+
+      <h2>🇨🇴 Radar RushBet — Opción exacta + Calculadora instantánea</h2>
       <div class="table-wrap">
         <table>
           <thead>
-            <tr><th>Selección / Partido</th><th>Competencia</th><th>Prob. Real</th><th>RushBet Mín.</th></tr>
+            <tr><th>Selección y Ruta Exacta</th><th>Prob. Real</th><th>Mín. +3%</th><th>Probar Cuota</th></tr>
           </thead>
           <tbody>
-            <tr>
-              <td><strong>Michelle Montague</strong><br><small>Jacqueline Cavalcanti vs Michelle Montague</small></td>
-              <td>MMA</td>
-              <td>60.0%</td>
-              <td class="accent"><strong>≥ @1.72</strong></td>
-            </tr>
-            
-            <tr>
-              <td><strong>Jacqueline Cavalcanti</strong><br><small>Jacqueline Cavalcanti vs Michelle Montague</small></td>
-              <td>MMA</td>
-              <td>40.0%</td>
-              <td class="accent"><strong>≥ @2.57</strong></td>
-            </tr>
-            
-            <tr>
-              <td><strong>Junior Tafa</strong><br><small>Quentin Pasley vs Junior Tafa</small></td>
-              <td>MMA</td>
-              <td>22.3%</td>
+            <tr class="filterable" data-sport="MMA" data-search="mma quentin pasley junior tafa junior tafa">
+              <td>
+                <strong>Junior Tafa</strong><br>
+                <small>Quentin Pasley vs Junior Tafa</small><br>
+                <small class="muted-xs">MMA · 12/12 07:15 PM COT (<span class="countdown" data-time="2026-12-13T00:15:00Z"></span>)</small>
+                <div class="path-mini">🇨🇴 Ganador del combate (Moneyline) → Junior Tafa</div>
+              </td>
+              <td>22.3%<br><small class="muted-xs">1xBet: —</small></td>
               <td class="accent"><strong>≥ @4.61</strong></td>
+              <td>
+                <input class="mini-input" type="number" step="0.01" min="1.01" placeholder="Cuota"
+                       oninput="calcRushbetMini(this, 0.223280, 1000000.00)" />
+                <div class="mini-out"></div>
+              </td>
             </tr>
             
-            <tr>
-              <td><strong>Chris Gutierrez</strong><br><small>Chris Gutierrez vs Cody Haddon</small></td>
-              <td>MMA</td>
-              <td>21.6%</td>
+            <tr class="filterable" data-sport="MMA" data-search="mma chris gutierrez cody haddon chris gutierrez">
+              <td>
+                <strong>Chris Gutierrez</strong><br>
+                <small>Chris Gutierrez vs Cody Haddon</small><br>
+                <small class="muted-xs">MMA · 12/12 07:45 PM COT (<span class="countdown" data-time="2026-12-13T00:45:00Z"></span>)</small>
+                <div class="path-mini">🇨🇴 Ganador del combate (Moneyline) → Chris Gutierrez</div>
+              </td>
+              <td>21.6%<br><small class="muted-xs">1xBet: —</small></td>
               <td class="accent"><strong>≥ @4.77</strong></td>
+              <td>
+                <input class="mini-input" type="number" step="0.01" min="1.01" placeholder="Cuota"
+                       oninput="calcRushbetMini(this, 0.215929, 1000000.00)" />
+                <div class="mini-out"></div>
+              </td>
             </tr>
             
-            <tr>
-              <td><strong>Chris Padilla</strong><br><small>Chris Padilla vs Chase Hooper</small></td>
-              <td>MMA</td>
-              <td>61.3%</td>
+            <tr class="filterable" data-sport="MMA" data-search="mma chris padilla chase hooper chris padilla">
+              <td>
+                <strong>Chris Padilla</strong><br>
+                <small>Chris Padilla vs Chase Hooper</small><br>
+                <small class="muted-xs">MMA · 12/12 08:15 PM COT (<span class="countdown" data-time="2026-12-13T01:15:00Z"></span>)</small>
+                <div class="path-mini">🇨🇴 Ganador del combate (Moneyline) → Chris Padilla</div>
+              </td>
+              <td>61.3%<br><small class="muted-xs">1xBet: —</small></td>
               <td class="accent"><strong>≥ @1.68</strong></td>
+              <td>
+                <input class="mini-input" type="number" step="0.01" min="1.01" placeholder="Cuota"
+                       oninput="calcRushbetMini(this, 0.613101, 1000000.00)" />
+                <div class="mini-out"></div>
+              </td>
             </tr>
             
-            <tr>
-              <td><strong>Chase Hooper</strong><br><small>Chris Padilla vs Chase Hooper</small></td>
-              <td>MMA</td>
-              <td>38.7%</td>
+            <tr class="filterable" data-sport="MMA" data-search="mma chris padilla chase hooper chase hooper">
+              <td>
+                <strong>Chase Hooper</strong><br>
+                <small>Chris Padilla vs Chase Hooper</small><br>
+                <small class="muted-xs">MMA · 12/12 08:15 PM COT (<span class="countdown" data-time="2026-12-13T01:15:00Z"></span>)</small>
+                <div class="path-mini">🇨🇴 Ganador del combate (Moneyline) → Chase Hooper</div>
+              </td>
+              <td>38.7%<br><small class="muted-xs">1xBet: —</small></td>
               <td class="accent"><strong>≥ @2.66</strong></td>
+              <td>
+                <input class="mini-input" type="number" step="0.01" min="1.01" placeholder="Cuota"
+                       oninput="calcRushbetMini(this, 0.386899, 1000000.00)" />
+                <div class="mini-out"></div>
+              </td>
             </tr>
             
-            <tr>
-              <td><strong>Ethyn Ewing</strong><br><small>Kyler Phillips vs Ethyn Ewing</small></td>
-              <td>MMA</td>
-              <td>70.8%</td>
+            <tr class="filterable" data-sport="MMA" data-search="mma kyler phillips ethyn ewing ethyn ewing">
+              <td>
+                <strong>Ethyn Ewing</strong><br>
+                <small>Kyler Phillips vs Ethyn Ewing</small><br>
+                <small class="muted-xs">MMA · 12/12 08:45 PM COT (<span class="countdown" data-time="2026-12-13T01:45:00Z"></span>)</small>
+                <div class="path-mini">🇨🇴 Ganador del combate (Moneyline) → Ethyn Ewing</div>
+              </td>
+              <td>70.8%<br><small class="muted-xs">1xBet: —</small></td>
               <td class="accent"><strong>≥ @1.46</strong></td>
+              <td>
+                <input class="mini-input" type="number" step="0.01" min="1.01" placeholder="Cuota"
+                       oninput="calcRushbetMini(this, 0.707820, 1000000.00)" />
+                <div class="mini-out"></div>
+              </td>
             </tr>
             
-            <tr>
-              <td><strong>Kyler Phillips</strong><br><small>Kyler Phillips vs Ethyn Ewing</small></td>
-              <td>MMA</td>
-              <td>29.2%</td>
+            <tr class="filterable" data-sport="MMA" data-search="mma kyler phillips ethyn ewing kyler phillips">
+              <td>
+                <strong>Kyler Phillips</strong><br>
+                <small>Kyler Phillips vs Ethyn Ewing</small><br>
+                <small class="muted-xs">MMA · 12/12 08:45 PM COT (<span class="countdown" data-time="2026-12-13T01:45:00Z"></span>)</small>
+                <div class="path-mini">🇨🇴 Ganador del combate (Moneyline) → Kyler Phillips</div>
+              </td>
+              <td>29.2%<br><small class="muted-xs">1xBet: —</small></td>
               <td class="accent"><strong>≥ @3.52</strong></td>
+              <td>
+                <input class="mini-input" type="number" step="0.01" min="1.01" placeholder="Cuota"
+                       oninput="calcRushbetMini(this, 0.292180, 1000000.00)" />
+                <div class="mini-out"></div>
+              </td>
             </tr>
             
-            <tr>
-              <td><strong>King Green</strong><br><small>King Green vs Jared Gordon</small></td>
-              <td>MMA</td>
-              <td>66.8%</td>
+            <tr class="filterable" data-sport="MMA" data-search="mma king green jared gordon king green">
+              <td>
+                <strong>King Green</strong><br>
+                <small>King Green vs Jared Gordon</small><br>
+                <small class="muted-xs">MMA · 12/12 09:45 PM COT (<span class="countdown" data-time="2026-12-13T02:45:00Z"></span>)</small>
+                <div class="path-mini">🇨🇴 Ganador del combate (Moneyline) → King Green</div>
+              </td>
+              <td>66.8%<br><small class="muted-xs">1xBet: —</small></td>
               <td class="accent"><strong>≥ @1.54</strong></td>
+              <td>
+                <input class="mini-input" type="number" step="0.01" min="1.01" placeholder="Cuota"
+                       oninput="calcRushbetMini(this, 0.668213, 1000000.00)" />
+                <div class="mini-out"></div>
+              </td>
             </tr>
             
-            <tr>
-              <td><strong>Jared Gordon</strong><br><small>King Green vs Jared Gordon</small></td>
-              <td>MMA</td>
-              <td>33.2%</td>
+            <tr class="filterable" data-sport="MMA" data-search="mma king green jared gordon jared gordon">
+              <td>
+                <strong>Jared Gordon</strong><br>
+                <small>King Green vs Jared Gordon</small><br>
+                <small class="muted-xs">MMA · 12/12 09:45 PM COT (<span class="countdown" data-time="2026-12-13T02:45:00Z"></span>)</small>
+                <div class="path-mini">🇨🇴 Ganador del combate (Moneyline) → Jared Gordon</div>
+              </td>
+              <td>33.2%<br><small class="muted-xs">1xBet: —</small></td>
               <td class="accent"><strong>≥ @3.10</strong></td>
+              <td>
+                <input class="mini-input" type="number" step="0.01" min="1.01" placeholder="Cuota"
+                       oninput="calcRushbetMini(this, 0.331787, 1000000.00)" />
+                <div class="mini-out"></div>
+              </td>
             </tr>
             
-            <tr>
-              <td><strong>Brandon Moreno</strong><br><small>Brandon Moreno vs Charles Johnson</small></td>
-              <td>MMA</td>
-              <td>69.8%</td>
+            <tr class="filterable" data-sport="MMA" data-search="mma brandon moreno charles johnson brandon moreno">
+              <td>
+                <strong>Brandon Moreno</strong><br>
+                <small>Brandon Moreno vs Charles Johnson</small><br>
+                <small class="muted-xs">MMA · 12/12 10:15 PM COT (<span class="countdown" data-time="2026-12-13T03:15:00Z"></span>)</small>
+                <div class="path-mini">🇨🇴 Ganador del combate (Moneyline) → Brandon Moreno</div>
+              </td>
+              <td>69.8%<br><small class="muted-xs">1xBet: —</small></td>
               <td class="accent"><strong>≥ @1.48</strong></td>
+              <td>
+                <input class="mini-input" type="number" step="0.01" min="1.01" placeholder="Cuota"
+                       oninput="calcRushbetMini(this, 0.697586, 1000000.00)" />
+                <div class="mini-out"></div>
+              </td>
             </tr>
             
-            <tr>
-              <td><strong>Charles Johnson</strong><br><small>Brandon Moreno vs Charles Johnson</small></td>
-              <td>MMA</td>
-              <td>30.2%</td>
+            <tr class="filterable" data-sport="MMA" data-search="mma brandon moreno charles johnson charles johnson">
+              <td>
+                <strong>Charles Johnson</strong><br>
+                <small>Brandon Moreno vs Charles Johnson</small><br>
+                <small class="muted-xs">MMA · 12/12 10:15 PM COT (<span class="countdown" data-time="2026-12-13T03:15:00Z"></span>)</small>
+                <div class="path-mini">🇨🇴 Ganador del combate (Moneyline) → Charles Johnson</div>
+              </td>
+              <td>30.2%<br><small class="muted-xs">1xBet: —</small></td>
               <td class="accent"><strong>≥ @3.41</strong></td>
+              <td>
+                <input class="mini-input" type="number" step="0.01" min="1.01" placeholder="Cuota"
+                       oninput="calcRushbetMini(this, 0.302414, 1000000.00)" />
+                <div class="mini-out"></div>
+              </td>
             </tr>
             
-            <tr>
-              <td><strong>Sergey Pavlovich</strong><br><small>Sergey Pavlovich vs Alex Pereira</small></td>
-              <td>MMA</td>
-              <td>61.5%</td>
+            <tr class="filterable" data-sport="MMA" data-search="mma sergey pavlovich alex pereira sergey pavlovich">
+              <td>
+                <strong>Sergey Pavlovich</strong><br>
+                <small>Sergey Pavlovich vs Alex Pereira</small><br>
+                <small class="muted-xs">MMA · 12/12 10:45 PM COT (<span class="countdown" data-time="2026-12-13T03:45:00Z"></span>)</small>
+                <div class="path-mini">🇨🇴 Ganador del combate (Moneyline) → Sergey Pavlovich</div>
+              </td>
+              <td>61.5%<br><small class="muted-xs">1xBet: —</small></td>
               <td class="accent"><strong>≥ @1.68</strong></td>
+              <td>
+                <input class="mini-input" type="number" step="0.01" min="1.01" placeholder="Cuota"
+                       oninput="calcRushbetMini(this, 0.614542, 1000000.00)" />
+                <div class="mini-out"></div>
+              </td>
             </tr>
             
-            <tr>
-              <td><strong>Alex Pereira</strong><br><small>Sergey Pavlovich vs Alex Pereira</small></td>
-              <td>MMA</td>
-              <td>38.5%</td>
+            <tr class="filterable" data-sport="MMA" data-search="mma sergey pavlovich alex pereira alex pereira">
+              <td>
+                <strong>Alex Pereira</strong><br>
+                <small>Sergey Pavlovich vs Alex Pereira</small><br>
+                <small class="muted-xs">MMA · 12/12 10:45 PM COT (<span class="countdown" data-time="2026-12-13T03:45:00Z"></span>)</small>
+                <div class="path-mini">🇨🇴 Ganador del combate (Moneyline) → Alex Pereira</div>
+              </td>
+              <td>38.5%<br><small class="muted-xs">1xBet: —</small></td>
               <td class="accent"><strong>≥ @2.67</strong></td>
+              <td>
+                <input class="mini-input" type="number" step="0.01" min="1.01" placeholder="Cuota"
+                       oninput="calcRushbetMini(this, 0.385458, 1000000.00)" />
+                <div class="mini-out"></div>
+              </td>
             </tr>
             
-            <tr>
-              <td><strong>Charles Oliveira</strong><br><small>Charles Oliveira vs Diego Lopes</small></td>
-              <td>MMA</td>
-              <td>59.4%</td>
+            <tr class="filterable" data-sport="MMA" data-search="mma charles oliveira diego lopes charles oliveira">
+              <td>
+                <strong>Charles Oliveira</strong><br>
+                <small>Charles Oliveira vs Diego Lopes</small><br>
+                <small class="muted-xs">MMA · 12/12 11:15 PM COT (<span class="countdown" data-time="2026-12-13T04:15:00Z"></span>)</small>
+                <div class="path-mini">🇨🇴 Ganador del combate (Moneyline) → Charles Oliveira</div>
+              </td>
+              <td>59.4%<br><small class="muted-xs">1xBet: —</small></td>
               <td class="accent"><strong>≥ @1.73</strong></td>
+              <td>
+                <input class="mini-input" type="number" step="0.01" min="1.01" placeholder="Cuota"
+                       oninput="calcRushbetMini(this, 0.594094, 1000000.00)" />
+                <div class="mini-out"></div>
+              </td>
+            </tr>
+            
+            <tr class="filterable" data-sport="MMA" data-search="mma charles oliveira diego lopes diego lopes">
+              <td>
+                <strong>Diego Lopes</strong><br>
+                <small>Charles Oliveira vs Diego Lopes</small><br>
+                <small class="muted-xs">MMA · 12/12 11:15 PM COT (<span class="countdown" data-time="2026-12-13T04:15:00Z"></span>)</small>
+                <div class="path-mini">🇨🇴 Ganador del combate (Moneyline) → Diego Lopes</div>
+              </td>
+              <td>40.6%<br><small class="muted-xs">1xBet: —</small></td>
+              <td class="accent"><strong>≥ @2.54</strong></td>
+              <td>
+                <input class="mini-input" type="number" step="0.01" min="1.01" placeholder="Cuota"
+                       oninput="calcRushbetMini(this, 0.405906, 1000000.00)" />
+                <div class="mini-out"></div>
+              </td>
+            </tr>
+            
+            <tr class="filterable" data-sport="La Liga - Spain" data-search="la liga - spain atlético madrid valencia atlético madrid">
+              <td>
+                <strong>Atlético Madrid</strong><br>
+                <small>Atlético Madrid vs Valencia</small><br>
+                <small class="muted-xs">La Liga - Spain · 13/12 08:00 AM COT (<span class="countdown" data-time="2026-12-13T13:00:00Z"></span>)</small>
+                <div class="path-mini">🇨🇴 Tiempo reglamentario → Resultado final (1X2) → Atlético Madrid</div>
+              </td>
+              <td>71.5%<br><small class="muted-xs">1xBet: —</small></td>
+              <td class="accent"><strong>≥ @1.44</strong></td>
+              <td>
+                <input class="mini-input" type="number" step="0.01" min="1.01" placeholder="Cuota"
+                       oninput="calcRushbetMini(this, 0.714695, 1000000.00)" />
+                <div class="mini-out"></div>
+              </td>
+            </tr>
+            
+            <tr class="filterable" data-sport="La Liga - Spain" data-search="la liga - spain deportivo la coruña athletic bilbao athletic bilbao">
+              <td>
+                <strong>Athletic Bilbao</strong><br>
+                <small>Deportivo La Coruña vs Athletic Bilbao</small><br>
+                <small class="muted-xs">La Liga - Spain · 13/12 10:15 AM COT (<span class="countdown" data-time="2026-12-13T15:15:00Z"></span>)</small>
+                <div class="path-mini">🇨🇴 Tiempo reglamentario → Resultado final (1X2) → Athletic Bilbao</div>
+              </td>
+              <td>44.2%<br><small class="muted-xs">1xBet: —</small></td>
+              <td class="accent"><strong>≥ @2.33</strong></td>
+              <td>
+                <input class="mini-input" type="number" step="0.01" min="1.01" placeholder="Cuota"
+                       oninput="calcRushbetMini(this, 0.442456, 1000000.00)" />
+                <div class="mini-out"></div>
+              </td>
+            </tr>
+            
+            <tr class="filterable" data-sport="La Liga - Spain" data-search="la liga - spain deportivo la coruña athletic bilbao deportivo la coruña">
+              <td>
+                <strong>Deportivo La Coruña</strong><br>
+                <small>Deportivo La Coruña vs Athletic Bilbao</small><br>
+                <small class="muted-xs">La Liga - Spain · 13/12 10:15 AM COT (<span class="countdown" data-time="2026-12-13T15:15:00Z"></span>)</small>
+                <div class="path-mini">🇨🇴 Tiempo reglamentario → Resultado final (1X2) → Deportivo La Coruña</div>
+              </td>
+              <td>28.5%<br><small class="muted-xs">1xBet: —</small></td>
+              <td class="accent"><strong>≥ @3.61</strong></td>
+              <td>
+                <input class="mini-input" type="number" step="0.01" min="1.01" placeholder="Cuota"
+                       oninput="calcRushbetMini(this, 0.284977, 1000000.00)" />
+                <div class="mini-out"></div>
+              </td>
+            </tr>
+            
+            <tr class="filterable" data-sport="La Liga - Spain" data-search="la liga - spain deportivo la coruña athletic bilbao draw">
+              <td>
+                <strong>Draw</strong><br>
+                <small>Deportivo La Coruña vs Athletic Bilbao</small><br>
+                <small class="muted-xs">La Liga - Spain · 13/12 10:15 AM COT (<span class="countdown" data-time="2026-12-13T15:15:00Z"></span>)</small>
+                <div class="path-mini">🇨🇴 Tiempo reglamentario → Resultado final (1X2) → Empate</div>
+              </td>
+              <td>27.3%<br><small class="muted-xs">1xBet: —</small></td>
+              <td class="accent"><strong>≥ @3.78</strong></td>
+              <td>
+                <input class="mini-input" type="number" step="0.01" min="1.01" placeholder="Cuota"
+                       oninput="calcRushbetMini(this, 0.272567, 1000000.00)" />
+                <div class="mini-out"></div>
+              </td>
+            </tr>
+            
+            <tr class="filterable" data-sport="La Liga - Spain" data-search="la liga - spain real sociedad getafe real sociedad">
+              <td>
+                <strong>Real Sociedad</strong><br>
+                <small>Real Sociedad vs Getafe</small><br>
+                <small class="muted-xs">La Liga - Spain · 13/12 12:30 PM COT (<span class="countdown" data-time="2026-12-13T17:30:00Z"></span>)</small>
+                <div class="path-mini">🇨🇴 Tiempo reglamentario → Resultado final (1X2) → Real Sociedad</div>
+              </td>
+              <td>62.6%<br><small class="muted-xs">1xBet: —</small></td>
+              <td class="accent"><strong>≥ @1.64</strong></td>
+              <td>
+                <input class="mini-input" type="number" step="0.01" min="1.01" placeholder="Cuota"
+                       oninput="calcRushbetMini(this, 0.626451, 1000000.00)" />
+                <div class="mini-out"></div>
+              </td>
+            </tr>
+            
+            <tr class="filterable" data-sport="La Liga - Spain" data-search="la liga - spain real sociedad getafe draw">
+              <td>
+                <strong>Draw</strong><br>
+                <small>Real Sociedad vs Getafe</small><br>
+                <small class="muted-xs">La Liga - Spain · 13/12 12:30 PM COT (<span class="countdown" data-time="2026-12-13T17:30:00Z"></span>)</small>
+                <div class="path-mini">🇨🇴 Tiempo reglamentario → Resultado final (1X2) → Empate</div>
+              </td>
+              <td>21.7%<br><small class="muted-xs">1xBet: —</small></td>
+              <td class="accent"><strong>≥ @4.74</strong></td>
+              <td>
+                <input class="mini-input" type="number" step="0.01" min="1.01" placeholder="Cuota"
+                       oninput="calcRushbetMini(this, 0.217253, 1000000.00)" />
+                <div class="mini-out"></div>
+              </td>
+            </tr>
+            
+            <tr class="filterable" data-sport="La Liga - Spain" data-search="la liga - spain espanyol celta vigo espanyol">
+              <td>
+                <strong>Espanyol</strong><br>
+                <small>Espanyol vs Celta Vigo</small><br>
+                <small class="muted-xs">La Liga - Spain · 14/12 03:00 PM COT (<span class="countdown" data-time="2026-12-14T20:00:00Z"></span>)</small>
+                <div class="path-mini">🇨🇴 Tiempo reglamentario → Resultado final (1X2) → Espanyol</div>
+              </td>
+              <td>36.7%<br><small class="muted-xs">1xBet: —</small></td>
+              <td class="accent"><strong>≥ @2.81</strong></td>
+              <td>
+                <input class="mini-input" type="number" step="0.01" min="1.01" placeholder="Cuota"
+                       oninput="calcRushbetMini(this, 0.367029, 1000000.00)" />
+                <div class="mini-out"></div>
+              </td>
+            </tr>
+            
+            <tr class="filterable" data-sport="La Liga - Spain" data-search="la liga - spain espanyol celta vigo celta vigo">
+              <td>
+                <strong>Celta Vigo</strong><br>
+                <small>Espanyol vs Celta Vigo</small><br>
+                <small class="muted-xs">La Liga - Spain · 14/12 03:00 PM COT (<span class="countdown" data-time="2026-12-14T20:00:00Z"></span>)</small>
+                <div class="path-mini">🇨🇴 Tiempo reglamentario → Resultado final (1X2) → Celta Vigo</div>
+              </td>
+              <td>32.9%<br><small class="muted-xs">1xBet: —</small></td>
+              <td class="accent"><strong>≥ @3.13</strong></td>
+              <td>
+                <input class="mini-input" type="number" step="0.01" min="1.01" placeholder="Cuota"
+                       oninput="calcRushbetMini(this, 0.328698, 1000000.00)" />
+                <div class="mini-out"></div>
+              </td>
+            </tr>
+            
+            <tr class="filterable" data-sport="La Liga - Spain" data-search="la liga - spain espanyol celta vigo draw">
+              <td>
+                <strong>Draw</strong><br>
+                <small>Espanyol vs Celta Vigo</small><br>
+                <small class="muted-xs">La Liga - Spain · 14/12 03:00 PM COT (<span class="countdown" data-time="2026-12-14T20:00:00Z"></span>)</small>
+                <div class="path-mini">🇨🇴 Tiempo reglamentario → Resultado final (1X2) → Empate</div>
+              </td>
+              <td>30.4%<br><small class="muted-xs">1xBet: —</small></td>
+              <td class="accent"><strong>≥ @3.38</strong></td>
+              <td>
+                <input class="mini-input" type="number" step="0.01" min="1.01" placeholder="Cuota"
+                       oninput="calcRushbetMini(this, 0.304273, 1000000.00)" />
+                <div class="mini-out"></div>
+              </td>
             </tr>
             </tbody>
         </table>
       </div>
     </div>
 
+    <div id="tab-balance" class="section">
+      <h2>📅 Balance Diario — Resultados y Aprendizaje del Día</h2>
+      <div class="empty-state">Todavía no hay balance diario registrado. En cuanto el bot recomiende y liquide picks, aquí verás el resumen de cada día y su aprendizaje.</div>
+
+      <h2>📆 Crecimiento Histórico por Semana</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Semana</th><th>Ganancia / ROI</th><th>CLV</th><th>Banca Final</th></tr>
+          </thead>
+          <tbody><tr><td colspan="4">Aún no hay semanas liquidadas. Aquí se acumulará el crecimiento histórico semana a semana.</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
     <div id="tab-sim" class="section">
       <h2>Curva de Crecimiento (Paper Trading)</h2>
-      <div class="empty-chart">Aún no hay apuestas liquidadas para graficar la curva de banca.</div>
+      <div class="empty-chart">Aún no hay apuestas liquidadas para graficar la curva de banca. Cuando terminen los primeros partidos recomendados, verás aquí tu crecimiento en COP.</div>
 
       <h2>🧠 Aprendizaje Adaptativo por Competencia</h2>
-      <div class="empty-state">El motor de aprendizaje comenzará a calibrar parámetros cuando se liquiden los primeros resultados.</div>
+      <div class="empty-state">El motor de aprendizaje comenzará a calibrar parámetros por liga cuando se liquiden los primeros resultados.</div>
 
-      <h2>Historial de Aciertos y Desaciertos</h2>
+      <div class="section-head">
+        <h2>Historial Completo</h2>
+        <button class="btn-csv" onclick="exportCSV()">⬇️ Exportar CSV</button>
+      </div>
       <div class="table-wrap">
         <table>
           <thead>
@@ -326,12 +833,106 @@
   </main>
 
   <script>
+    const EXPORT_DATA = [];
+    let activeSport = 'ALL';
+
     function showTab(id, btn) {
       document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       document.getElementById('tab-' + id).classList.add('active');
       btn.classList.add('active');
     }
+
+    function filterSport(sport, btn) {
+      activeSport = sport;
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      applyFilters();
+    }
+
+    function applyFilters() {
+      const q = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+      document.querySelectorAll('.filterable').forEach(el => {
+        const matchSport = activeSport === 'ALL' || el.dataset.sport === activeSport;
+        const matchText = !q || (el.dataset.search || '').includes(q);
+        el.style.display = (matchSport && matchText) ? '' : 'none';
+      });
+    }
+
+    function calcKellyCOP(prob, odd, bankroll) {
+      const b = odd - 1;
+      if (b <= 0) return 0;
+      const fullK = ((b * prob) - (1 - prob)) / b;
+      if (fullK <= 0) return 0;
+      const frac = Math.min(fullK * 0.25, 0.03);
+      return Math.round((bankroll * frac) / 100) * 100;
+    }
+
+    function calcRushbet(input, prob, bankroll) {
+      const odd = parseFloat(input.value);
+      const out = input.parentElement.querySelector('.rush-out');
+      if (!odd || odd <= 1.0) { out.textContent = 'Escribe la cuota de RushBet'; out.style.color = '#94a3b8'; return; }
+      const ev = ((prob * odd) - 1) * 100;
+      if (ev >= 3.0) {
+        const stake = calcKellyCOP(prob, odd, bankroll);
+        out.textContent = `✅ +${ev.toFixed(2)}% EV · Jugar ~$${stake.toLocaleString('es-CO')} COP`;
+        out.style.color = '#10b981';
+      } else if (ev > 0) {
+        out.textContent = `🟡 +${ev.toFixed(2)}% EV (margen bajo, <3%)`;
+        out.style.color = '#f59e0b';
+      } else {
+        out.textContent = `❌ ${ev.toFixed(2)}% EV (No apostar)`;
+        out.style.color = '#ef4444';
+      }
+    }
+
+    function calcRushbetMini(input, prob, bankroll) {
+      const odd = parseFloat(input.value);
+      const out = input.parentElement.querySelector('.mini-out');
+      if (!odd || odd <= 1.0) { out.textContent = ''; return; }
+      const ev = ((prob * odd) - 1) * 100;
+      if (ev >= 3.0) {
+        const stake = calcKellyCOP(prob, odd, bankroll);
+        out.textContent = `✅ +${ev.toFixed(1)}% · $${stake.toLocaleString('es-CO')}`;
+        out.style.color = '#10b981';
+      } else {
+        out.textContent = `${ev >= 0 ? '🟡 +' : '❌ '}${ev.toFixed(1)}%`;
+        out.style.color = ev >= 0 ? '#f59e0b' : '#ef4444';
+      }
+    }
+
+    function updateCountdowns() {
+      const now = Date.now();
+      document.querySelectorAll('.countdown').forEach(el => {
+        const ts = Date.parse(el.dataset.time);
+        if (isNaN(ts)) return;
+        const diffMin = Math.round((ts - now) / 60000);
+        if (diffMin <= 0) { el.textContent = 'Iniciado'; return; }
+        const h = Math.floor(diffMin / 60);
+        const m = diffMin % 60;
+        el.textContent = h > 0 ? `en ${h}h ${m}m` : `en ${m}m`;
+      });
+    }
+
+    function exportCSV() {
+      if (!EXPORT_DATA.length) { alert('Aún no hay historial liquidado para exportar.'); return; }
+      const headers = Object.keys(EXPORT_DATA[0]);
+      const rows = [headers.join(',')];
+      for (const obj of EXPORT_DATA) {
+        rows.push(headers.map(h => '"' + String(obj[h] ?? '').replace(/"/g, '""') + '"').join(','));
+      }
+      const blob = new Blob([rows.join('
+')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'valuebet_historial_colombia.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    updateCountdowns();
+    setInterval(updateCountdowns, 60000);
   </script>
 </body>
 </html>

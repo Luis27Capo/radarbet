@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-ValueBet Scanner Colombia (Costo $0)
+ValueBet Scanner Colombia v2.0 (Costo $0)
 Comandos:
-  python main.py scan       -> Escanea cuotas Tier-1, guarda en SQLite, envía alertas Telegram y actualiza dashboard.
-  python main.py settle     -> Consulta resultados de picks pendientes, liquida simulación, aprende y actualiza dashboard.
+  python main.py scan       -> Escanea cuotas Tier-1, guarda en SQLite, envía alertas/latido Telegram y actualiza dashboard.
+  python main.py settle     -> Liquida resultados (incluye VOID >72h), aprende y actualiza dashboard.
   python main.py dashboard  -> Regenera docs/index.html con los datos actuales de SQLite.
-  python main.py demo       -> Carga datos realistas de prueba offline para verificar todo el flujo sin gastar API.
+  python main.py demo       -> Carga datos de prueba offline para verificar el flujo completo.
 """
 
 import argparse
@@ -22,12 +22,14 @@ from src.learning_engine import (
     settle_pending_with_scores,
 )
 from src.math_engine import (
+    calculate_confidence_stars,
     calculate_ev,
     calculate_kelly_fraction,
     calculate_rushbet_min_odds,
     remove_vig_power,
 )
 from src.notifier import (
+    format_daily_heartbeat,
     format_recommendation_alert,
     format_settlement_summary,
     send_telegram_message,
@@ -46,13 +48,14 @@ def _extract_h2h_odds(event: Dict[str, Any], bookmaker_key: str) -> Dict[str, fl
 
 
 def process_events(db: Database, events: List[Dict[str, Any]], sport_key: str, sport_title: str) -> int:
-    """Analiza eventos de una competencia, guarda snapshots y genera recomendaciones +EV."""
     new_recs = 0
     bankroll = db.get_current_simulated_bankroll()
     min_ev_req, kelly_mult = get_sport_adaptive_params(db, sport_key)
+    league_state = db.get_learning_state(sport_key)
+    league_clv = float(league_state["avg_clv_pct"]) if league_state else None
 
     for ev in events:
-        valid_window, _ = is_valid_prematch_window(ev["commence_time"])
+        valid_window, hours_until = is_valid_prematch_window(ev["commence_time"])
         if not valid_window:
             continue
 
@@ -71,7 +74,6 @@ def process_events(db: Database, events: List[Dict[str, Any]], sport_key: str, s
             s_odd = sharp_odds[outcome]
             prev_prob = db.get_previous_sharp_prob(ev["id"], outcome, sharp_key)
 
-            # Guardar snapshot sharp (sirve para detectar anomalías y calcular CLV al cierre)
             db.save_snapshot(
                 event_id=ev["id"],
                 sport_key=sport_key,
@@ -85,6 +87,9 @@ def process_events(db: Database, events: List[Dict[str, Any]], sport_key: str, s
             )
 
             rushbet_min = calculate_rushbet_min_odds(fair_prob, target_ev=min_ev_req)
+            b_odd = soft_odds.get(outcome)
+            ev_val = calculate_ev(fair_prob, b_odd) if b_odd else None
+
             status_watch, _ = evaluate_odds_integrity(fair_prob, prev_prob, s_odd)
             if status_watch != "BLOCKED":
                 db.upsert_rushbet_watch(
@@ -99,14 +104,15 @@ def process_events(db: Database, events: List[Dict[str, Any]], sport_key: str, s
                         "sharp_odds": s_odd,
                         "fair_prob": fair_prob,
                         "rushbet_min_odds": rushbet_min,
+                        "onexbet_odds": b_odd,
+                        "onexbet_ev_pct": round(ev_val * 100.0, 2) if ev_val is not None else None,
                         "integrity_status": status_watch,
                     }
                 )
 
-            if outcome not in soft_odds:
+            if b_odd is None or ev_val is None:
                 continue
 
-            b_odd = soft_odds[outcome]
             db.save_snapshot(
                 event_id=ev["id"],
                 sport_key=sport_key,
@@ -119,7 +125,6 @@ def process_events(db: Database, events: List[Dict[str, Any]], sport_key: str, s
                 fair_prob=None,
             )
 
-            ev_val = calculate_ev(fair_prob, b_odd)
             if ev_val < min_ev_req:
                 continue
 
@@ -132,7 +137,8 @@ def process_events(db: Database, events: List[Dict[str, Any]], sport_key: str, s
             if kelly_pct <= 0:
                 continue
 
-            stake_cop = round(bankroll * kelly_pct, -2)  # Redondeo a centenas de COP
+            stars = calculate_confidence_stars(ev_val, integrity_status, hours_until, league_clv)
+            stake_cop = round(bankroll * kelly_pct, -2)
             created = db.upsert_recommendation(
                 {
                     "event_id": ev["id"],
@@ -153,6 +159,7 @@ def process_events(db: Database, events: List[Dict[str, Any]], sport_key: str, s
                     "rushbet_min_odds": rushbet_min,
                     "integrity_status": integrity_status,
                     "integrity_note": integrity_note,
+                    "confidence_stars": stars,
                 }
             )
             if created:
@@ -161,10 +168,36 @@ def process_events(db: Database, events: List[Dict[str, Any]], sport_key: str, s
     return new_recs
 
 
+def maybe_send_daily_heartbeat(db: Database, sent_alerts_count: int) -> None:
+    """Envía un latido diario por Telegram en la última corrida del día (>=21:00 UTC) si no hubo alertas."""
+    now = datetime.now(timezone.utc)
+    today_str = now.strftime("%Y-%m-%d")
+    if sent_alerts_count > 0:
+        db.set_meta("last_heartbeat_date", today_str)
+        return
+    if now.hour < 21:
+        return
+    if db.get_meta("last_heartbeat_date") == today_str:
+        return
+
+    msg = format_daily_heartbeat(
+        credits_remaining=db.get_last_known_credits_remaining(),
+        bankroll_cop=db.get_current_simulated_bankroll(),
+        watchlist_count=len(db.get_upcoming_rushbet_watchlist(limit=50)),
+        pending_count=len(db.get_pending_recommendations()),
+    )
+    send_telegram_message(msg)
+    db.set_meta("last_heartbeat_date", today_str)
+
+
 def run_scan(db: Database) -> None:
+    removed = db.cleanup_expired_watchlist()
+    if removed:
+        print(f"[Limpieza] Se eliminaron {removed} partidos expirados del Radar RushBet.")
+
     client = OddsAPIClient(db)
     active_sports = client.get_active_whitelisted_sports()
-    print(f"[Scan] Deportes Tier-1 activos detectados (0 créditos): {[s['key'] for s in active_sports]}")
+    print(f"[Scan] Deportes Tier-1 activos (0 créditos): {[s['key'] for s in active_sports]}")
 
     total_new = 0
     for sp in active_sports:
@@ -174,12 +207,14 @@ def run_scan(db: Database) -> None:
         events, rem = client.get_odds(sp["key"])
         added = process_events(db, events, sp["key"], sp["title"])
         total_new += added
-        print(f"  - {sp['title']}: {len(events)} partidos analizados, {added} nuevas alertas +EV (Créditos restantes: {rem})")
+        print(f"  - {sp['title']}: {len(events)} partidos, {added} nuevas alertas +EV (Créditos restantes: {rem})")
 
-    for rec in db.get_unnotified_recommendations():
-        msg = format_recommendation_alert(rec)
-        send_telegram_message(msg)
+    unnotified = db.get_unnotified_recommendations()
+    for rec in unnotified:
+        send_telegram_message(format_recommendation_alert(rec))
         db.mark_notified(rec["id"])
+
+    maybe_send_daily_heartbeat(db, len(unnotified))
 
     dash = generate_dashboard(db)
     print(f"[Scan] Completado. Nuevas recomendaciones: {total_new}. Dashboard actualizado: {dash}")
@@ -222,124 +257,9 @@ def run_settle(db: Database) -> None:
     generate_dashboard(db)
 
 
-def run_demo(db: Database) -> None:
-    """Prueba integral offline: simula alertas activas, liquidación de resultados y aprendizaje."""
-    now = datetime.now(timezone.utc)
-    t_future_1 = (now + timedelta(hours=6)).strftime("%Y-%m-%dT%H:%M:%SZ")
-    t_future_2 = (now + timedelta(hours=14)).strftime("%Y-%m-%dT%H:%M:%SZ")
-    t_past_1 = (now - timedelta(hours=18)).strftime("%Y-%m-%dT%H:%M:%SZ")
-    t_past_2 = (now - timedelta(hours=30)).strftime("%Y-%m-%dT%H:%M:%SZ")
-    t_past_3 = (now - timedelta(hours=42)).strftime("%Y-%m-%dT%H:%M:%SZ")
-
-    # 1. Eventos futuros (Sección 1: Recomendaciones Activas)
-    future_events = [
-        (
-            "soccer_uefa_champs_league",
-            "UEFA Champions League",
-            [
-                {
-                    "id": "demo_ucl_1",
-                    "home_team": "Real Madrid",
-                    "away_team": "Arsenal",
-                    "commence_time": t_future_1,
-                    "bookmakers": [
-                        {
-                            "key": "pinnacle",
-                            "markets": [{"key": "h2h", "outcomes": [
-                                {"name": "Real Madrid", "price": 1.95},
-                                {"name": "Draw", "price": 3.60},
-                                {"name": "Arsenal", "price": 3.95},
-                            ]}],
-                        },
-                        {
-                            "key": "onexbet",
-                            "markets": [{"key": "h2h", "outcomes": [
-                                {"name": "Real Madrid", "price": 2.12},
-                                {"name": "Draw", "price": 3.55},
-                                {"name": "Arsenal", "price": 3.80},
-                            ]}],
-                        },
-                    ],
-                }
-            ],
-        ),
-        (
-            "tennis_atp_masters",
-            "ATP Masters 1000",
-            [
-                {
-                    "id": "demo_atp_1",
-                    "home_team": "Carlos Alcaraz",
-                    "away_team": "Jannik Sinner",
-                    "commence_time": t_future_2,
-                    "bookmakers": [
-                        {
-                            "key": "pinnacle",
-                            "markets": [{"key": "h2h", "outcomes": [
-                                {"name": "Carlos Alcaraz", "price": 1.86},
-                                {"name": "Jannik Sinner", "price": 2.04},
-                            ]}],
-                        },
-                        {
-                            "key": "onexbet",
-                            "markets": [{"key": "h2h", "outcomes": [
-                                {"name": "Carlos Alcaraz", "price": 2.02},
-                                {"name": "Jannik Sinner", "price": 1.95},
-                            ]}],
-                        },
-                    ],
-                }
-            ],
-        ),
-    ]
-
-    for sk, title, evs in future_events:
-        process_events(db, evs, sk, title)
-
-    # 2. Eventos pasados simulados (Sección 2: ¿Qué hubiera pasado?)
-    past_recs = [
-        {
-            "event_id": "demo_past_1", "sport_key": "soccer_spain_la_liga", "sport_title": "La Liga (España)",
-            "home_team": "FC Barcelona", "away_team": "Villarreal", "commence_time": t_past_1,
-            "selection": "FC Barcelona", "bookmaker": "1xBet", "recommended_odds": 1.78,
-            "sharp_odds": 1.66, "fair_prob": 0.59, "fair_odds": 1.695, "ev_pct": 5.02,
-            "kelly_pct": 1.61, "simulated_stake_cop": 16100.0, "rushbet_min_odds": 1.746,
-            "integrity_status": "SAFE", "integrity_note": "Mercado Tier-1 estable.",
-        },
-        {
-            "event_id": "demo_past_2", "sport_key": "mma_mixed_martial_arts", "sport_title": "UFC / MMA",
-            "home_team": "Ilia Topuria", "away_team": "Max Holloway", "commence_time": t_past_2,
-            "selection": "Ilia Topuria", "bookmaker": "1xBet", "recommended_odds": 1.72,
-            "sharp_odds": 1.61, "fair_prob": 0.61, "fair_odds": 1.639, "ev_pct": 4.92,
-            "kelly_pct": 1.70, "simulated_stake_cop": 17000.0, "rushbet_min_odds": 1.689,
-            "integrity_status": "SAFE", "integrity_note": "Mercado Tier-1 estable.",
-        },
-        {
-            "event_id": "demo_past_3", "sport_key": "baseball_mlb", "sport_title": "MLB (Béisbol)",
-            "home_team": "LA Dodgers", "away_team": "NY Yankees", "commence_time": t_past_3,
-            "selection": "NY Yankees", "bookmaker": "1xBet", "recommended_odds": 2.35,
-            "sharp_odds": 2.18, "fair_prob": 0.445, "fair_odds": 2.247, "ev_pct": 4.58,
-            "kelly_pct": 0.85, "simulated_stake_cop": 8500.0, "rushbet_min_odds": 2.315,
-            "integrity_status": "SAFE", "integrity_note": "Mercado Tier-1 estable.",
-        },
-    ]
-    for r in past_recs:
-        db.upsert_recommendation(r)
-
-    mock_scores = {
-        "demo_past_1": {"id": "demo_past_1", "completed": True, "scores": [{"name": "FC Barcelona", "score": "3"}, {"name": "Villarreal", "score": "1"}]},
-        "demo_past_2": {"id": "demo_past_2", "completed": True, "scores": [{"name": "Ilia Topuria", "score": "1"}, {"name": "Max Holloway", "score": "0"}]},
-        "demo_past_3": {"id": "demo_past_3", "completed": True, "scores": [{"name": "LA Dodgers", "score": "5"}, {"name": "NY Yankees", "score": "2"}]},
-    }
-    settle_pending_with_scores(db, mock_scores)
-    recompute_learning_models(db)
-    dash = generate_dashboard(db)
-    print(f"[Demo] Simulación completa generada con éxito. Abre {dash} en tu navegador.")
-
-
 def main() -> None:
-    parser = argparse.ArgumentParser(description="ValueBet Scanner Colombia ($0)")
-    parser.add_argument("command", choices=["scan", "settle", "dashboard", "demo"])
+    parser = argparse.ArgumentParser(description="ValueBet Scanner Colombia v2.0 ($0)")
+    parser.add_argument("command", choices=["scan", "settle", "dashboard"])
     args = parser.parse_args()
 
     db = Database()
@@ -351,8 +271,6 @@ def main() -> None:
         elif args.command == "dashboard":
             path = generate_dashboard(db)
             print(f"[Dashboard] Actualizado en {path}")
-        elif args.command == "demo":
-            run_demo(db)
     finally:
         db.close()
 

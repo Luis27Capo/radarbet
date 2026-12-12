@@ -1,4 +1,4 @@
-"""Capa de persistencia en SQLite (0 costo, portable con GitHub Actions)."""
+"""Capa de persistencia en SQLite v2.0 con migración automática segura."""
 
 import sqlite3
 from datetime import datetime, timezone
@@ -19,6 +19,7 @@ class Database:
         self.conn = sqlite3.connect(self.db_path)
         self.conn.row_factory = sqlite3.Row
         self._init_schema()
+        self._migrate_schema()
 
     def _init_schema(self) -> None:
         cur = self.conn.cursor()
@@ -60,6 +61,7 @@ class Database:
                 rushbet_min_odds REAL NOT NULL,
                 integrity_status TEXT NOT NULL,
                 integrity_note TEXT,
+                confidence_stars INTEGER DEFAULT 3,
                 closing_sharp_odds REAL,
                 closing_fair_prob REAL,
                 clv_pct REAL,
@@ -84,6 +86,8 @@ class Database:
                 sharp_odds REAL NOT NULL,
                 fair_prob REAL NOT NULL,
                 rushbet_min_odds REAL NOT NULL,
+                onexbet_odds REAL,
+                onexbet_ev_pct REAL,
                 integrity_status TEXT NOT NULL,
                 updated_at TEXT NOT NULL,
                 UNIQUE(event_id, selection)
@@ -112,12 +116,49 @@ class Database:
                 credits_remaining INTEGER,
                 called_at TEXT NOT NULL
             );
+
+            CREATE TABLE IF NOT EXISTS bot_meta (
+                key TEXT PRIMARY KEY,
+                value TEXT NOT NULL,
+                updated_at TEXT NOT NULL
+            );
             """
         )
         self.conn.commit()
 
+    def _migrate_schema(self) -> None:
+        """Agrega columnas nuevas de la v2.0 sin perder datos previos de v1.0."""
+        migrations = [
+            ("recommendations", "confidence_stars", "INTEGER DEFAULT 3"),
+            ("rushbet_watchlist", "onexbet_odds", "REAL"),
+            ("rushbet_watchlist", "onexbet_ev_pct", "REAL"),
+        ]
+        for table, col, col_def in migrations:
+            cols = {
+                row["name"]
+                for row in self.conn.execute(f"PRAGMA table_info({table})").fetchall()
+            }
+            if col not in cols:
+                self.conn.execute(f"ALTER TABLE {table} ADD COLUMN {col} {col_def}")
+        self.conn.commit()
+
     def close(self) -> None:
         self.conn.close()
+
+    # --- Bot metadata (heartbeat tracking) ---
+    def get_meta(self, key: str) -> Optional[str]:
+        row = self.conn.execute("SELECT value FROM bot_meta WHERE key = ?", (key,)).fetchone()
+        return str(row["value"]) if row else None
+
+    def set_meta(self, key: str, value: str) -> None:
+        self.conn.execute(
+            """
+            INSERT INTO bot_meta (key, value, updated_at) VALUES (?, ?, ?)
+            ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at
+            """,
+            (key, value, utc_now_iso()),
+        )
+        self.conn.commit()
 
     # --- Snapshots & Quota ---
     def save_snapshot(
@@ -205,7 +246,6 @@ class Database:
 
     # --- Recommendations & Watchlist ---
     def upsert_recommendation(self, rec: Dict[str, Any]) -> bool:
-        """Inserta una nueva recomendación. Retorna True si es nueva (no existía antes)."""
         existing = self.conn.execute(
             "SELECT id FROM recommendations WHERE event_id = ? AND selection = ? AND bookmaker = ?",
             (rec["event_id"], rec["selection"], rec["bookmaker"]),
@@ -219,8 +259,8 @@ class Database:
                 event_id, sport_key, sport_title, home_team, away_team, commence_time,
                 selection, bookmaker, recommended_odds, sharp_odds, fair_prob, fair_odds,
                 ev_pct, kelly_pct, simulated_stake_cop, rushbet_min_odds,
-                integrity_status, integrity_note, created_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                integrity_status, integrity_note, confidence_stars, created_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 rec["event_id"], rec["sport_key"], rec["sport_title"],
@@ -229,7 +269,8 @@ class Database:
                 rec["sharp_odds"], rec["fair_prob"], rec["fair_odds"],
                 rec["ev_pct"], rec["kelly_pct"], rec["simulated_stake_cop"],
                 rec["rushbet_min_odds"], rec["integrity_status"],
-                rec.get("integrity_note", ""), utc_now_iso(),
+                rec.get("integrity_note", ""), int(rec.get("confidence_stars", 3)),
+                utc_now_iso(),
             ),
         )
         self.conn.commit()
@@ -240,12 +281,15 @@ class Database:
             """
             INSERT INTO rushbet_watchlist (
                 event_id, sport_key, sport_title, home_team, away_team, commence_time,
-                selection, sharp_odds, fair_prob, rushbet_min_odds, integrity_status, updated_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                selection, sharp_odds, fair_prob, rushbet_min_odds,
+                onexbet_odds, onexbet_ev_pct, integrity_status, updated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(event_id, selection) DO UPDATE SET
                 sharp_odds = excluded.sharp_odds,
                 fair_prob = excluded.fair_prob,
                 rushbet_min_odds = excluded.rushbet_min_odds,
+                onexbet_odds = excluded.onexbet_odds,
+                onexbet_ev_pct = excluded.onexbet_ev_pct,
                 integrity_status = excluded.integrity_status,
                 updated_at = excluded.updated_at
             """,
@@ -253,10 +297,17 @@ class Database:
                 item["event_id"], item["sport_key"], item["sport_title"],
                 item["home_team"], item["away_team"], item["commence_time"],
                 item["selection"], item["sharp_odds"], item["fair_prob"],
-                item["rushbet_min_odds"], item["integrity_status"], utc_now_iso(),
+                item["rushbet_min_odds"], item.get("onexbet_odds"),
+                item.get("onexbet_ev_pct"), item["integrity_status"], utc_now_iso(),
             ),
         )
         self.conn.commit()
+
+    def cleanup_expired_watchlist(self) -> int:
+        now = utc_now_iso()
+        cur = self.conn.execute("DELETE FROM rushbet_watchlist WHERE commence_time < ?", (now,))
+        self.conn.commit()
+        return cur.rowcount
 
     def mark_notified(self, rec_id: int) -> None:
         self.conn.execute("UPDATE recommendations SET notified = 1 WHERE id = ?", (rec_id,))
@@ -280,7 +331,7 @@ class Database:
         ).fetchall()
         return [dict(r) for r in rows]
 
-    def get_upcoming_rushbet_watchlist(self, limit: int = 20) -> List[Dict[str, Any]]:
+    def get_upcoming_rushbet_watchlist(self, limit: int = 35) -> List[Dict[str, Any]]:
         now = utc_now_iso()
         rows = self.conn.execute(
             """
