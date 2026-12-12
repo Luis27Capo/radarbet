@@ -1,0 +1,48 @@
+name: ValueBet Scanner & Paper Trading Bot
+
+on:
+  schedule:
+    - cron: "0 13,18,22 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  run-scanner:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clonar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+
+      - name: Liquidar resultados y actualizar aprendizaje
+        env:
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          INITIAL_BANKROLL_COP: "1000000"
+        run: python main.py settle
+
+      - name: Escanear cuotas +EV y enviar alertas a Telegram
+        env:
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          INITIAL_BANKROLL_COP: "1000000"
+        run: python main.py scan
+
+      - name: Guardar base de datos y panel móvil (GitHub Pages)
+        run: |
+          git config user.name "ValueBet Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add data/valuebet.db docs/index.html
+          git diff --staged --quiet || git commit -m "chore: actualizar escaneo, simulación y panel"
+          git push
