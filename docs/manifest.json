@@ -4,6 +4,6 @@
   "description": "Escáner +EV Tier-1 para 1xBet y RushBet con Parleys, Balance Diario/Semanal y Aprendizaje.",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#090d16",
-  "theme_color": "#090d16"
+  "background_color": "#0b1120",
+  "theme_color": "#0b1120"
 }
