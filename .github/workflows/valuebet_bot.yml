@@ -23,6 +23,9 @@ jobs:
       - name: Instalar dependencias
         run: pip install -r requirements.txt
 
+      - name: Ejecutar pruebas unitarias de seguridad
+        run: python -m unittest discover -s tests -v
+
       - name: Liquidar resultados y actualizar aprendizaje
         env:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
@@ -43,6 +46,6 @@ jobs:
         run: |
           git config user.name "ValueBet Bot"
           git config user.email "bot@users.noreply.github.com"
-          git add data/valuebet.db docs/index.html
-          git diff --staged --quiet || git commit -m "chore: actualizar escaneo, simulación y panel"
+          git add data/valuebet.db docs/index.html docs/manifest.json
+          git diff --staged --quiet || git commit -m "chore: actualizar escaneo, simulación y panel v2.1"
           git push
