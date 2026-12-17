@@ -250,7 +250,7 @@
         <h1>🎯 ValueBet Scanner CO</h1>
         <span class="ver-pill">v2.2 · Tier-1</span>
       </div>
-      <p>Actualizado: 16/12/2026 09:07 PM COT · Créditos API: 469/500 · 1xBet + RushBet</p>
+      <p>Actualizado: 17/12/2026 01:15 PM COT · Créditos API: 466/500 · 1xBet + RushBet</p>
     </div>
   </header>
 
@@ -283,7 +283,7 @@
     </section>
 
     <nav class="tabs" id="tabNav">
-      <button type="button" class="tab-btn active" data-tab="hoy">🎯 Hoy (0)</button>
+      <button type="button" class="tab-btn active" data-tab="hoy">🎯 Hoy (1)</button>
       <button type="button" class="tab-btn" data-tab="balance">📅 Balance</button>
       <button type="button" class="tab-btn" data-tab="sim">📊 Historial (0)</button>
     </nav>
@@ -291,14 +291,89 @@
     <div id="tab-hoy" class="section active">
       <div class="toolbar">
         <input class="search-box" type="search" id="searchInput" placeholder="Buscar equipo, peleador o liga..." />
-        <div class="chips" id="sportChips"><button type="button" class="chip active" data-sport-filter="ALL">Todos</button></div>
+        <div class="chips" id="sportChips"><button type="button" class="chip active" data-sport-filter="ALL">Todos</button><button type="button" class="chip" data-sport-filter="La Liga - Spain">La Liga - Spain</button></div>
       </div>
 
       <h2>🎯 Simples +EV (Guía exacta 1xBet y RushBet)</h2>
-      <div class="empty-state">No hay apuestas simples con +EV ≥ 3% en 1xBet en este minuto. Revisa los <b>Parleys Recomendados</b> y el <b>Radar RushBet</b> justo abajo.</div>
+      
+            <article class="card filterable" data-sport="La Liga - Spain" data-search="la liga - spain ca osasuna villarreal villarreal">
+              <div class="card-top">
+                <span class="sport-tag">La Liga - Spain · <span class="stars">★★★★☆</span></span>
+                <span class="badge badge-safe">Limpio Tier-1</span>
+              </div>
+              <h3>CA Osasuna vs Villarreal</h3>
+              <p class="meta">🕒 19/12 12:30 PM COT · <span class="countdown" data-time="2026-12-19T17:30:00Z"></span></p>
+              <div class="pick-highlight">
+                <div>
+                  <small>Resultado Final 90 min (1X2)</small>
+                  <strong>Villarreal</strong>
+                </div>
+                <div class="ev-pill">+4.29% EV</div>
+              </div>
+              <div class="guide-box">
+                <div><span class="plat-1x">1xBet</span> Tiempo reglamentario → 1X2 → 2 (Villarreal)</div>
+                <div><span class="plat-rb">RushBet</span> Tiempo reglamentario → Resultado final (1X2) → Villarreal</div>
+                <small class="guide-rule">📌 Solo tiempo reglamentario (90 min + reposición). NO elegir &#x27;Clasifica&#x27; ni &#x27;Empate no acción&#x27;.</small>
+              </div>
+              <div class="grid-metrics">
+                <div><span>1xBet</span><strong>@2.37</strong></div>
+                <div><span>Pinnacle</span><strong>@2.22</strong></div>
+                <div><span>RushBet mín.</span><strong class="accent">≥ @2.34</strong></div>
+                <div><span>Stake Kelly</span><strong>$7,800</strong></div>
+              </div>
+              <div class="rush-calc">
+                <label>🇨🇴 Probar cuota real de RushBet:</label>
+                <div class="rush-calc-row">
+                  <input class="rush-input" type="number" step="0.01" min="1.01"
+                         placeholder="Ej: 2.34"
+                         data-mode="full" data-prob="0.440040" data-bankroll="1000000.00" />
+                  <span class="rush-out">Escribe la cuota de RushBet</span>
+                </div>
+              </div>
+            </article>
+            
 
-      <h2>🎟️ Parleys Recomendados del Día (0)</h2>
-      <div class="empty-state">Se necesitan al menos 2 partidos próximos limpios en el radar para armar los parleys del día.</div>
+      <h2>🎟️ Parleys Recomendados del Día (1)</h2>
+      
+            <article class="card parlay-card">
+              <div class="card-top">
+                <span class="sport-tag">🎟️ Parley #2 — Alto Potencial (+Valor)</span>
+                <span class="ev-pill">EV +5.1%</span>
+              </div>
+              <p class="meta">Mejor relación cuota / valor esperado en 2 partidos · 2 eventos independientes</p>
+              <div class="parlay-legs">
+                <div class="parlay-leg">
+                  <div class="leg-head">
+                    <strong>1. Villarreal</strong>
+                    <span class="leg-odd">@2.37 · 44%</span>
+                  </div>
+                  <div class="muted-xs">CA Osasuna vs Villarreal (La Liga - Spain) · 19/12 12:30 PM COT</div>
+                  <div class="leg-paths">
+                    <span><b>1xBet:</b> Tiempo reglamentario → 1X2 → 2 (Villarreal)</span><br>
+                    <span><b>RushBet:</b> Tiempo reglamentario → Resultado final (1X2) → Villarreal</span>
+                  </div>
+                </div>
+                
+                <div class="parlay-leg">
+                  <div class="leg-head">
+                    <strong>2. Valencia</strong>
+                    <span class="leg-odd">@2.27 · 44%</span>
+                  </div>
+                  <div class="muted-xs">Valencia vs Espanyol (La Liga - Spain) · 19/12 10:15 AM COT</div>
+                  <div class="leg-paths">
+                    <span><b>1xBet:</b> Tiempo reglamentario → 1X2 → 1 (Valencia)</span><br>
+                    <span><b>RushBet:</b> Tiempo reglamentario → Resultado final (1X2) → Valencia</span>
+                  </div>
+                </div>
+                </div>
+              <div class="grid-metrics">
+                <div><span>Cuota 1xBet</span><strong>@5.38</strong></div>
+                <div><span>RushBet mín.</span><strong class="accent">≥ @5.27</strong></div>
+                <div><span>Prob. combinada</span><strong>19.5%</strong></div>
+                <div><span>Stake sugerido</span><strong>$2,500</strong></div>
+              </div>
+            </article>
+            
 
       <h2>🇨🇴 Radar RushBet — Opción exacta + Calculadora instantánea</h2>
       <div class="table-wrap">
@@ -306,14 +381,140 @@
           <thead>
             <tr><th>Selección y Ruta Exacta</th><th>Prob. Real</th><th>Mín. +3%</th><th>Probar Cuota</th></tr>
           </thead>
-          <tbody><tr><td colspan="4">Sin partidos próximos en lista blanca.</td></tr></tbody>
+          <tbody>
+            <tr class="filterable" data-sport="La Liga - Spain" data-search="la liga - spain sevilla real racing club de santander sevilla">
+              <td>
+                <strong>Sevilla</strong><br>
+                <small>Sevilla vs Real Racing Club de Santander</small><br>
+                <small class="muted-xs">La Liga - Spain · 19/12 08:00 AM COT (<span class="countdown" data-time="2026-12-19T13:00:00Z"></span>)</small>
+                <div class="path-mini">🇨🇴 Tiempo reglamentario → Resultado final (1X2) → Sevilla</div>
+              </td>
+              <td>62.2%<br><small class="muted-xs">1xBet: @1.57</small></td>
+              <td class="accent"><strong>≥ @1.66</strong></td>
+              <td>
+                <input class="mini-input rush-input" type="number" step="0.01" min="1.01" placeholder="Cuota"
+                       data-mode="mini" data-prob="0.621752" data-bankroll="1000000.00" />
+                <div class="mini-out"></div>
+              </td>
+            </tr>
+            
+            <tr class="filterable" data-sport="La Liga - Spain" data-search="la liga - spain valencia espanyol valencia">
+              <td>
+                <strong>Valencia</strong><br>
+                <small>Valencia vs Espanyol</small><br>
+                <small class="muted-xs">La Liga - Spain · 19/12 10:15 AM COT (<span class="countdown" data-time="2026-12-19T15:15:00Z"></span>)</small>
+                <div class="path-mini">🇨🇴 Tiempo reglamentario → Resultado final (1X2) → Valencia</div>
+              </td>
+              <td>44.4%<br><small class="muted-xs">1xBet: @2.27</small></td>
+              <td class="accent"><strong>≥ @2.32</strong></td>
+              <td>
+                <input class="mini-input rush-input" type="number" step="0.01" min="1.01" placeholder="Cuota"
+                       data-mode="mini" data-prob="0.443852" data-bankroll="1000000.00" />
+                <div class="mini-out"></div>
+              </td>
+            </tr>
+            
+            <tr class="filterable" data-sport="La Liga - Spain" data-search="la liga - spain valencia espanyol draw">
+              <td>
+                <strong>Draw</strong><br>
+                <small>Valencia vs Espanyol</small><br>
+                <small class="muted-xs">La Liga - Spain · 19/12 10:15 AM COT (<span class="countdown" data-time="2026-12-19T15:15:00Z"></span>)</small>
+                <div class="path-mini">🇨🇴 Tiempo reglamentario → Resultado final (1X2) → Empate</div>
+              </td>
+              <td>28.3%<br><small class="muted-xs">1xBet: @3.48</small></td>
+              <td class="accent"><strong>≥ @3.63</strong></td>
+              <td>
+                <input class="mini-input rush-input" type="number" step="0.01" min="1.01" placeholder="Cuota"
+                       data-mode="mini" data-prob="0.283448" data-bankroll="1000000.00" />
+                <div class="mini-out"></div>
+              </td>
+            </tr>
+            
+            <tr class="filterable" data-sport="La Liga - Spain" data-search="la liga - spain valencia espanyol espanyol">
+              <td>
+                <strong>Espanyol</strong><br>
+                <small>Valencia vs Espanyol</small><br>
+                <small class="muted-xs">La Liga - Spain · 19/12 10:15 AM COT (<span class="countdown" data-time="2026-12-19T15:15:00Z"></span>)</small>
+                <div class="path-mini">🇨🇴 Tiempo reglamentario → Resultado final (1X2) → Espanyol</div>
+              </td>
+              <td>27.3%<br><small class="muted-xs">1xBet: @3.48</small></td>
+              <td class="accent"><strong>≥ @3.78</strong></td>
+              <td>
+                <input class="mini-input rush-input" type="number" step="0.01" min="1.01" placeholder="Cuota"
+                       data-mode="mini" data-prob="0.272700" data-bankroll="1000000.00" />
+                <div class="mini-out"></div>
+              </td>
+            </tr>
+            
+            <tr class="filterable" data-sport="La Liga - Spain" data-search="la liga - spain ca osasuna villarreal villarreal">
+              <td>
+                <strong>Villarreal</strong><br>
+                <small>CA Osasuna vs Villarreal</small><br>
+                <small class="muted-xs">La Liga - Spain · 19/12 12:30 PM COT (<span class="countdown" data-time="2026-12-19T17:30:00Z"></span>)</small>
+                <div class="path-mini">🇨🇴 Tiempo reglamentario → Resultado final (1X2) → Villarreal</div>
+              </td>
+              <td>44.0%<br><small class="muted-xs">1xBet: @2.37</small></td>
+              <td class="accent"><strong>≥ @2.34</strong></td>
+              <td>
+                <input class="mini-input rush-input" type="number" step="0.01" min="1.01" placeholder="Cuota"
+                       data-mode="mini" data-prob="0.440040" data-bankroll="1000000.00" />
+                <div class="mini-out"></div>
+              </td>
+            </tr>
+            
+            <tr class="filterable" data-sport="La Liga - Spain" data-search="la liga - spain ca osasuna villarreal ca osasuna">
+              <td>
+                <strong>CA Osasuna</strong><br>
+                <small>CA Osasuna vs Villarreal</small><br>
+                <small class="muted-xs">La Liga - Spain · 19/12 12:30 PM COT (<span class="countdown" data-time="2026-12-19T17:30:00Z"></span>)</small>
+                <div class="path-mini">🇨🇴 Tiempo reglamentario → Resultado final (1X2) → CA Osasuna</div>
+              </td>
+              <td>29.9%<br><small class="muted-xs">1xBet: @3.10</small></td>
+              <td class="accent"><strong>≥ @3.44</strong></td>
+              <td>
+                <input class="mini-input rush-input" type="number" step="0.01" min="1.01" placeholder="Cuota"
+                       data-mode="mini" data-prob="0.299135" data-bankroll="1000000.00" />
+                <div class="mini-out"></div>
+              </td>
+            </tr>
+            
+            <tr class="filterable" data-sport="La Liga - Spain" data-search="la liga - spain ca osasuna villarreal draw">
+              <td>
+                <strong>Draw</strong><br>
+                <small>CA Osasuna vs Villarreal</small><br>
+                <small class="muted-xs">La Liga - Spain · 19/12 12:30 PM COT (<span class="countdown" data-time="2026-12-19T17:30:00Z"></span>)</small>
+                <div class="path-mini">🇨🇴 Tiempo reglamentario → Resultado final (1X2) → Empate</div>
+              </td>
+              <td>26.1%<br><small class="muted-xs">1xBet: @3.67</small></td>
+              <td class="accent"><strong>≥ @3.95</strong></td>
+              <td>
+                <input class="mini-input rush-input" type="number" step="0.01" min="1.01" placeholder="Cuota"
+                       data-mode="mini" data-prob="0.260825" data-bankroll="1000000.00" />
+                <div class="mini-out"></div>
+              </td>
+            </tr>
+            </tbody>
         </table>
       </div>
     </div>
 
     <div id="tab-balance" class="section">
       <h2>📅 Balance Diario — Resultados y Aprendizaje del Día</h2>
-      <div class="empty-state">Todavía no hay balance diario registrado. En cuanto el bot recomiende y liquide picks, aquí verás el resumen de cada día y su aprendizaje.</div>
+      
+            <article class="card">
+              <div class="card-top">
+                <span class="sport-tag">📅 2026-12-19</span>
+                <span class="status-won"><strong>+$0 COP</strong></span>
+              </div>
+              <div class="grid-metrics">
+                <div><span>Picks</span><strong>1 (1 pend.)</strong></div>
+                <div><span>Balance</span><strong>0G - 0P</strong></div>
+                <div><span>ROI Día</span><strong>+0.0%</strong></div>
+                <div><span>CLV Día</span><strong>+0.00%</strong></div>
+              </div>
+              <p class="insight-text">💡 1 pick(s) en seguimiento hoy; esperando cierre oficial para evaluar CLV.</p>
+            </article>
+            
 
       <h2>📆 Crecimiento Histórico por Semana</h2>
       <div class="table-wrap">
